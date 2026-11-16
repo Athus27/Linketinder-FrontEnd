@@ -146,13 +146,22 @@ describe("T5 telas protegidas", () => {
     await Promise.resolve();
     expect(page.textContent).toContain("Ativo");
     const form = page.querySelector("form")!;
-    (form.querySelector('[name="cpf"]') as HTMLInputElement).value = "sintetico";
-    (form.querySelector('[name="password"]') as HTMLInputElement).value = "Senha123";
+    for (const [name, value] of Object.entries({
+      name: "Recrutador", area: "TI", description: "Teste", email: "r@example.test",
+      birthDate: "1990-01-01", cpf: "123.456.789-99", password: "Senha123",
+    })) {
+      (form.querySelector(`[name="${name}"]`) as HTMLInputElement).value = value;
+    }
+    const cpf = form.querySelector<HTMLInputElement>('[name="cpf"]')!;
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    expect(page.textContent).toContain("CPF: confira");
+    expect((service as { criar: unknown }).criar).not.toHaveBeenCalled();
+    cpf.value = "847.261.930-31";
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     await Promise.resolve();
     await Promise.resolve();
     expect(page.textContent).toContain("E-mail ou CPF já cadastrado.");
-    expect((form.querySelector('[name="cpf"]') as HTMLInputElement).value).toBe("sintetico");
+    expect((form.querySelector('[name="cpf"]') as HTMLInputElement).value).toBe("847.261.930-31");
     expect((form.querySelector('[name="password"]') as HTMLInputElement).minLength).toBe(8);
   });
 
